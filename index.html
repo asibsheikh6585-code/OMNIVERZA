@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMNIVERZA — AI-Powered Store & Command Hub</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #121212;
+      --border: #222222;
+      --text: #f5f5f5;
+      --muted: #9aa0a6;
+      --g-blue: #4285F4;
+      --g-red: #EA4335;
+      --g-yellow: #FBBC05;
+      --g-green: #34A853;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Google-color OMNIVERZA Logo */
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; letter-spacing: 0.5px; cursor: pointer; user-select: none; }
+    .brand-logo { width: 32px; height: 32px; border-radius: 50%; background: conic-gradient(var(--g-red) 0 90deg, var(--g-yellow) 90deg 180deg, var(--g-green) 180deg 270deg, var(--g-blue) 270deg 360deg); display: grid; place-items: center; }
+    .brand-logo::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); }
+    .c-b { color: var(--g-blue); } .c-r { color: var(--g-red); } .c-y { color: var(--g-yellow); } .c-g { color: var(--g-green); }
+
+    /* Header */
+    header { position: sticky; top: 0; z-index: 40; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .header-inner { max-width: 1280px; margin: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .search-box { flex: 1; min-width: 200px; max-width: 480px; display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .search-box input { flex: 1; background: transparent; border: none; color: var(--text); padding: 10px 16px; outline: none; font-size: 0.95rem; }
+    .search-box button { background: var(--g-blue); color: #fff; border: none; padding: 0 18px; cursor: pointer; font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    button, .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: 0.15s; }
+    button:hover { border-color: var(--g-blue); }
+    .btn-blue { background: var(--g-blue); border-color: var(--g-blue); color: #fff; }
+    .btn-green { background: var(--g-green); border-color: var(--g-green); color: #000; font-weight: 700; }
+    .btn-red { background: var(--g-red); border-color: var(--g-red); color: #fff; }
+    .btn-yellow { background: var(--g-yellow); border-color: var(--g-yellow); color: #000; font-weight: 700; }
+    .badge { background: var(--g-red); color: #fff; font-size: 0.72rem; padding: 2px 6px; border-radius: 999px; margin-left: 4px; }
+
+    /* Categories */
+    .cat-bar { max-width: 1280px; width: 100%; margin: 14px auto 0; padding: 0 16px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-chip { white-space: nowrap; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; font-size: 0.85rem; }
+    .cat-chip.active { background: var(--text); color: var(--bg); font-weight: 700; border-color: var(--text); }
+
+    /* Main Layout */
+    main { max-width: 1280px; width: 100%; margin: 16px auto; padding: 0 16px; flex: 1; }
+    .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .hero h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; max-width: 600px; }
+
+    /* Grid */
+    .section-title { font-size: 1.15rem; margin: 18px 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-img { height: 140px; background: var(--surface-2); display: grid; place-items: center; font-size: 2.8rem; border-bottom: 1px solid var(--border); }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .card-title { font-weight: 700; font-size: 0.98rem; }
+    .card-meta { font-size: 0.8rem; color: var(--muted); }
+    .card-price { font-weight: 800; color: var(--g-green); font-size: 1.05rem; margin-top: auto; }
+
+    /* Shops */
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .shop-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+    .shop-avatar { width: 44px; height: 44px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); display: grid; place-items: center; font-size: 1.4rem; }
+
+    /* Modals / Drawers */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; padding: 18px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.85rem; color: var(--muted); }
+    .field input, .field select, .field textarea { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; outline: none; font-size: 0.92rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+
+    /* Admin Tabs */
+    .tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; }
+    .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .tab-btn.active { background: var(--g-blue); color: #fff; border-color: var(--g-blue); }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); padding: 12px; border-radius: 10px; }
+    .stat-box .num { font-size: 1.4rem; font-weight: 800; color: var(--g-yellow); }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--muted); }
+
+    /* Proposal Card */
+    .prop-card { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--g-yellow); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .prop-card.approved { border-left-color: var(--g-green); }
+    .prop-card.rejected { border-left-color: var(--g-red); opacity: 0.7; }
+    .prop-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 0.95rem; }
+    .prop-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .tag { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); }
+
+    /* AI Floating Chat */
+    .ai-fab { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: var(--g-blue); color: #fff; border: none; border-radius: 999px; padding: 12px 18px; font-weight: 700; box-shadow: 0 6px 24px rgba(66,133,244,0.35); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .ai-panel { position: fixed; right: 16px; bottom: 72px; width: min(370px, calc(100vw - 32px)); height: 480px; background: var(--surface); border: 1px solid var(--g-blue); border-radius: 14px; z-index: 55; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,0.85); }
+    .ai-panel.open { display: flex; }
+    .ai-head { background: var(--surface-2); padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .ai-msgs { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 88%; padding: 8px 11px; border-radius: 10px; font-size: 0.86rem; line-height: 1.4; white-space: pre-wrap; }
+    .msg.ai { background: var(--surface-2); border: 1px solid var(--border); align-self: flex-start; }
+    .msg.user { background: var(--g-blue); color: #fff; align-self: flex-end; }
+    .ai-input { display: flex; border-top: 1px solid var(--border); background: var(--surface-2); }
+    .ai-input input { flex: 1; background: transparent; border: none; color: var(--text); padding: 10px 12px; outline: none; font-size: 0.9rem; }
+    .ai-input button { border: none; border-radius: 0; background: var(--g-blue); color: #fff; padding: 0 14px; font-weight: 700; }
+
+    /* Footer */
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 24px 16px; margin-top: 32px; font-size: 0.88rem; color: var(--muted); }
+    .footer-inner { max-width: 1280px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+    .footer-inner h4 { color: var(--text); margin-bottom: 8px; }
+    .footer-bottom { max-width: 1280px; margin: 16px auto 0; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; font-size: 0.8rem; }
+
+    /* Toast */
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--g-green); color: #000; padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem; z-index: 100; display: none; }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: var(--surface-2); color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand" onclick="resetView()">
+      <div class="brand-logo"></div>
+      <div>
+        <span class="c-b">O</span><span class="c-r">M</span><span class="c-y">N</span><span class="c-b">I</span><span class="c-g">V</span><span class="c-r">E</span><span class="c-y">R</span><span class="c-b">Z</span><span class="c-g">A</span>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="পণ্য বা দোকান খুঁজুন..." oninput="renderProducts()" />
+      <button onclick="renderProducts()">খুঁজুন</button>
+    </div>
+
+    <div class="nav-actions">
+      <button onclick="openCart()">🛒 Cart <span id="cartCount" class="badge">0</span></button>
+      <button id="loginBtn" onclick="openLogin()">🔐 Login</button>
+      <button id="adminBtn" class="btn-yellow hidden" onclick="openAdmin()">⚡ Admin Panel <span id="pendingCount" class="badge">0</span></button>
+      <button id="logoutBtn" class="btn-red hidden" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div id="catBar" class="cat-bar"></div>
+
+<main>
+  <section class="hero">
+    <div>
+      <h1 id="heroTitle">স্বাগতম OMNIVERZA-তে</h1>
+      <p id="heroSub">একটি ডার্ক, ফাস্ট ও AI-চালিত মার্কেটপ্লেস। এখানে AI কখনোই Admin-এর অনুমতি ছাড়া কোনো পরিবর্তন করতে পারে না।</p>
+    </div>
+    <div class="row" style="flex:0 0 auto;">
+      <button class="btn-blue" onclick="toggleAI(true)">🤖 AI Assistant</button>
+      <button onclick="downloadFullBackup()">💾 HD Backup ডাউনলোড</button>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <span>🏪 জনপ্রিয় দোকানসমূহ</span>
+    <span style="font-size:0.82rem;color:var(--muted)" id="shopCount"></span>
+  </div>
+  <div id="shopGrid" class="shop-grid"></div>
+
+  <div class="section-title">
+    <span>🛍️ পণ্যসমূহ</span>
+    <span style="font-size:0.82rem;color:var(--muted)" id="prodCount"></span>
+  </div>
+  <div id="productGrid" class="grid"></div>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>OMNIVERZA</h4>
+      <p>সর্বোচ্চ নিরাপত্তা: Admin-এর পারমিশন ছাড়া AI একটি কাজও করতে পারে না। সব ডাটা লোকাল ব্রাউজার ও আপনার HD কার্ড ব্যাকআপে সুরক্ষিত।</p>
+    </div>
+    <div>
+      <h4>নেভিগেশন</h4>
+      <p style="line-height:1.9;cursor:pointer;">
+        <span onclick="resetView()">হোম</span> • <span onclick="openCart()">কার্ট</span> • <span onclick="openLogin()">লগইন</span> • <span onclick="downloadFullBackup()">ব্যাকআপ</span>
+      </p>
+    </div>
+    <div>
+      <h4>সার্ভার মোড</h4>
+      <p id="serverModeTxt">ফ্রি স্ট্যাটিক মোড (GitHub Pages / Local HTML)। PC রেডি হলে নিচের Backup দিয়ে লোকাল সার্ভার চালান।</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 OMNIVERZA — Admin-Controlled AI Commerce System</div>
+</footer>
+
+<!-- Floating AI Button & Chat Panel -->
+<button class="ai-fab" onclick="toggleAI()">🤖 OMNIVERZA AI <span id="aiDot" class="badge hidden">!</span></button>
+<div id="aiPanel" class="ai-panel">
+  <div class="ai-head">
+    <div>
+      <strong>🤖 OMNIVERZA Core AI</strong>
+      <div style="font-size:0.72rem;color:var(--g-green);" id="aiStatusTxt">Permission Lock: ON (অনুমতি ছাড়া কাজ নিষিদ্ধ)</div>
+    </div>
+    <button style="padding:4px 8px;" onclick="toggleAI(false)">✕</button>
+  </div>
+  <div id="aiMsgs" class="ai-msgs"></div>
+  <div class="ai-input">
+    <input id="aiInput" type="text" placeholder="AI-কে অর্ডার বা প্রশ্ন লিখুন..." onkeydown="if(event.key==='Enter') sendAIMessage()" />
+    <button onclick="sendAIMessage()">পাঠান</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="modal-bg">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-head">
+      <h3>🔐 লগইন (Admin / User)</h3>
+      <button onclick="closeModal('loginModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>ইমেইল / ইউজারনেম</label>
+      <input id="loginUser" type="text" placeholder="admin" />
+    </div>
+    <div class="field">
+      <label>পাসওয়ার্ড</label>
+      <input id="loginPass" type="password" placeholder="••••••" />
+    </div>
+    <button class="btn-blue" style="width:100%;" onclick="doLogin()">লগইন করুন</button>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;line-height:1.5;">
+      ডিফল্ট Admin: ইউজার <b>admin</b> | পাসওয়ার্ড <b>admin123</b> (লগইন করার পর Admin Panel থেকে পাসওয়ার্ড পরিবর্তন করতে পারবেন।)
+    </p>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="modal-bg">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">
+      <h3>🛒 আপনার কার্ট</h3>
+      <button onclick="closeModal('cartModal')">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+      <strong>মোট: <span id="cartTotal" style="color:var(--g-green);">৳0</span></strong>
+      <button class="btn-green" onclick="checkout()">অর্ডার নিশ্চিত করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel Modal -->
+<div id="adminModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚡ OMNIVERZA Admin Command Panel</h3>
+      <button onclick="closeModal('adminModal')">✕</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('overview', this)">ওভারভিউ ও মিটিং</button>
+      <button class="tab-btn" onclick="switchTab('proposals', this)">AI প্রস্তাব (Permission)</button>
+      <button class="tab-btn" onclick="switchTab('products', this)">পণ্য ও দোকান</button>
+      <button class="tab-btn" onclick="switchTab('helpers', this)">AI Clone / Helper</button>
+      <button class="tab-btn" onclick="switchTab('backup', this)">HD Backup ও PC সার্ভার</button>
+    </div>
+
+    <!-- Tab: Overview -->
+    <div id="tab-overview" class="admin-tab">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="num" id="stProds">0</div><div class="lbl">মোট পণ্য</div></div>
+        <div class="stat-box"><div class="num" id="stOrders">0</div><div class="lbl">মোট অর্ডার</div></div>
+        <div class="stat-box"><div class="num" id="stPending">0</div><div class="lbl">অনুমোদনের অপেক্ষায়</div></div>
+        <div class="stat-box"><div class="num" id="stHelpers">0</div><div class="lbl">AI Helper / Clone</div></div>
+      </div>
+
+      <div class="prop-card" style="border-left-color:var(--g-blue);">
+        <div class="prop-head"><span>🤖 AI Admin অর্ডার বক্স (যেকোনো নির্দেশ দিন)</span></div>
+        <p class="prop-desc">আপনি যে অর্ডার দেবেন, AI তার একটি প্রস্তাব (Proposal) তৈরি করবে। আপনি <b>Approve</b> না করা পর্যন্ত সাইটে কিছুই বদলাবে না।</p>
+        <div class="row">
+          <input id="adminOrderInput" type="text" placeholder="যেমন: নতুন গেমিং ক্যাটাগরি যোগ করো / সেল প্রোমো ব্যানার বসাও / clone বানাও" />
+          <button class="btn-blue" style="flex:0 0 auto;" onclick="issueAdminOrder()">AI-কে অর্ডার দিন</button>
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 8px;">🔐 Admin নিরাপত্তা</h4>
+      <div class="row">
+        <input id="newAdminPass" type="password" placeholder="নতুন Admin পাসওয়ার্ড লিখুন" />
+        <button class="btn-yellow" style="flex:0 0 auto;" onclick="changeAdminPass()">পাসওয়ার্ড বদলান</button>
+      </div>
+    </div>
+
+    <!-- Tab: Proposals -->
+    <div id="tab-proposals" class="admin-tab hidden">
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        🔒 নিয়ম: AI নিজে বা অর্ডার পেলে শুধু এখানে প্রস্তাব রাখে। Admin <b>Approve (অনুমতি)</b> না দিলে কোনো আপডেট কার্যকর হবে না।
+      </p>
+      <div id="proposalList"></div>
+    </div>
+
+    <!-- Tab: Products & Shops -->
+    <div id="tab-products" class="admin-tab hidden">
+      <h4 style="margin-bottom:8px;">নতুন পণ্য যোগ করুন</h4>
+      <div class="row">
+        <input id="pName" type="text" placeholder="পণ্যের নাম" />
+        <input id="pPrice" type="number" placeholder="দাম (৳)" />
+        <select id="pCat"></select>
+        <input id="pEmoji" type="text" placeholder="ইমোজি (যেমন 🎮)" value="📦" />
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input id="pShop" type="text" placeholder="দোকানের নাম" value="OMNIVERZA Official" />
+        <button class="btn-green" style="flex:0 0 auto;" onclick="addProduct()">পণ্য যোগ করুন</button>
+      </div>
+
+      <h4 style="margin:16px 0 8px;">বর্তমান পণ্য তালিকা</h4>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>পণ্য</th><th>ক্যাটাগরি</th><th>দাম</th><th>অ্যাকশন</th></tr></thead>
+          <tbody id="adminProdTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: AI Helpers / Clones -->
+    <div id="tab-helpers" class="admin-tab hidden">
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        সক্রিয় AI Clone / Helper মডিউলসমূহ (প্রতিটি শুধু Admin-এর অনুমোদনেই তৈরি হয়)।
+      </p>
+      <div id="helperList"></div>
+      <button class="btn-blue" onclick="proposeNewHelper()">+ AI-কে নতুন Helper / Clone প্রস্তাব করতে বলুন</button>
+    </div>
+
+    <!-- Tab: HD Backup & PC Server -->
+    <div id="tab-backup" class="admin-tab hidden">
+      <div class="prop-card" style="border-left-color:var(--g-green);">
+        <div class="prop-head"><span>💾 ১. এক বাটনে সম্পূর্ণ ডাটা ব্যাকআপ (HD কার্ডের জন্য)</span></div>
+        <p class="prop-desc">আপনার সব পণ্য, দোকান, অর্ডার, AI চ্যাট হিস্ট্রি, প্রস্তাব, Clone কনফিগ ও সেটিংস একটি <code>.json</code> ফাইলে ডাউনলোড হবে। এটি আপনার HD কার্ডে সংরক্ষণ করুন।</p>
+        <button class="btn-green" onclick="downloadFullBackup()">⬇️ পুরা ডাটা Backup ডাউনলোড করুন</button>
+      </div>
+
+      <div class="prop-card" style="border-left-color:var(--g-blue);">
+        <div class="prop-head"><span>♻️ ২. ব্যাকআপ ফাইল থেকে ডাটা ফিরিয়ে আনুন (Restore)</span></div>
+        <p class="prop-desc">HD কার্ড থেকে আগের সেভ করা <code>omniverza_backup.json</code> ফাইলটি সিলেক্ট করুন।</p>
+        <input type="file" accept=".json" onchange="restoreBackup(event)" />
+      </div>
+
+      <div class="prop-card" style="border-left-color:var(--g-yellow);">
+        <div class="prop-head"><span>🖥️ ৩. PC-তে নিজের সার্ভার চালানোর ফাইল ও নির্দেশ</span></div>
+        <p class="prop-desc">
+          আপনার PC ঠিক হলে এই বাটনে ক্লিক করে <b>server.py</b> এবং <b>start_server.bat</b> ডাউনলোড করে আপনার HD কার্ডে <code>index.html</code>-এর পাশে রাখুন। এরপর ডাবল-ক্লিক করলেই আপনার নিজের PC হবে ওয়েবসাইটের সার্ভার (বাইরের কিছু ভাড়া নিতে হবে না)।
+        </p>
+        <div class="row">
+          <button class="btn-yellow" onclick="downloadPCServerPy()">⬇️ server.py ডাউনলোড</button>
+          <button class="btn-yellow" onclick="downloadPCStartBat()">⬇️ start_server.bat ডাউনলোড</button>
+        </div>
+        <pre style="background:#000;border:1px solid var(--border);padding:10px;border-radius:8px;margin-top:10px;font-size:0.78rem;overflow-x:auto;color:#ccc;">
+সহজ নির্দেশ (PC-তে চালানোর জন্য):
+1. HD কার্ড থেকে index.html, server.py, start_server.bat একটি ফোল্ডারে রাখুন।
+2. PC-তে Python ইনস্টল না থাকলে python.org থেকে ইনস্টল করুন।
+3. start_server.bat এ ডাবল ক্লিক করুন।
+4. ব্রাউজারে খুলুন: http://localhost:8080
+5. Admin Panel -> Restore থেকে HD কার্ডের backup .json লোড করুন।</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = "omniverza_state_v1";
+
+const DEFAULT_STATE = {
+  adminUser: "admin",
+  adminPass: "admin123",
+  heroTitle: "স্বাগতম OMNIVERZA-তে",
+  heroSub: "একটি ডার্ক, ফাস্ট ও AI-চালিত মার্কেটপ্লেস। এখানে AI কখনোই Admin-এর অনুমতি ছাড়া কোনো পরিবর্তন করতে পারে না।",
+  categories: ["সবগুলো", "ইলেকট্রনিক্স", "গেমিং", "সফটওয়্যার", "ফ্যাশন", "গ্যাজেট"],
+  shops: [
+    { name: "OMNIVERZA Official", icon: "⚡", desc: "মূল ভেরিফায়েড স্টোর" },
+    { name: "Cyber Tech BD", icon: "💻", desc: "ল্যাপটপ, মাউস ও গ্যাজেট" },
+    { name: "Pixel Game Hub", icon: "🎮", desc: "গেমিং এক্সেসরিজ ও কি" }
+  ],
+  products: [
+    { id: 1, name: "RGB মেকানিক্যাল কিবোর্ড", price: 2450, cat: "গেমিং", shop: "Pixel Game Hub", emoji: "⌨️" },
+    { id: 2, name: "ওয়্যারলেস গেমিং মাউস", price: 1200, cat: "গেমিং", shop: "Pixel Game Hub", emoji: "🖱️" },
+    { id: 3, name: "সোলার পাওয়ার ব্যাংক 5V", price: 1650, cat: "গ্যাজেট", shop: "Cyber Tech BD", emoji: "🔋" },
+    { id: 4, name: "ডার্ক মিনিমাল হুডি", price: 1400, cat: "ফ্যাশন", shop: "OMNIVERZA Official", emoji: "🧥" },
+    { id: 5, name: "স্মার্ট ওয়াচ ব্ল্যাক এডিশন", price: 1850, cat: "ইলেকট্রনিক্স", shop: "Cyber Tech BD", emoji: "⌚" },
+    { id: 6, name: "PC অটো-ব্যাকআপ স্ক্রিপ্ট প্যাক", price: 0, cat: "সফটওয়্যার", shop: "OMNIVERZA Official", emoji: "💾" }
+  ],
+  cart: [],
+  orders: [],
+  proposals: [
+    {
+      id: 101,
+      title: "নতুন ক্যাটাগরি 'AI টুলস' যোগ করা",
+      desc: "ওয়েবসাইটের সার্চ ও বিক্রি বাড়াতে 'AI টুলস' নামে একটি নতুন ক্যাটাগরি যুক্ত করার প্রস্তাব।",
+      type: "add_category",
+      payload: { name: "AI টুলস" },
+      status: "pending",
+      createdAt: "System Boot"
+    },
+    {
+      id: 102,
+      title: "বিক্রয় সহায়ক Clone: SalesHelper-01",
+      desc: "গ্রাহকদের প্রশ্নের উত্তর ও পণ্যের দাম তুলনা করার জন্য একটি ডেডিকেটেড helper clone তৈরি করার প্রস্তাব।",
+      type: "add_helper",
+      payload: { name: "SalesHelper-01", role: "কাস্টমার সাপোর্ট ও প্রাইস সাজেশন" },
+      status: "pending",
+      createdAt: "System Boot"
+    }
+  ],
+  helpers: [
+    { name: "CoreGuard-AI", role: "Admin Permission Lock ও সিস্টেম মনিটর", active: true }
+  ],
+  aiChat: [
+    { from: "ai", text: "হ্যালো! আমি OMNIVERZA Core AI। নিরাপত্তার নিয়ম অনুযায়ী Admin-এর অনুমতি ছাড়া আমি কোনো পরিবর্তন করতে পারি না।" }
+  ]
+};
+
+let state = loadState();
+let currentUser = null; // null | { role: 'admin' | 'user', name: string }
+let selectedCat = "সবগুলো";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+  } catch {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(DB_KEY, JSON.stringify(state));
+  updateBadges();
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* Render */
+function renderCategories() {
+  const bar = document.getElementById("catBar");
+  bar.innerHTML = state.categories.map(c =>
+    `<button class="cat-chip ${c === selectedCat ? 'active' : ''}" onclick="selectCat('${c}')">${c}</button>`
+  ).join("");
+  const pCat = document.getElementById("pCat");
+  if (pCat) pCat.innerHTML = state.categories.filter(c => c !== "সবগুলো").map(c => `<option value="${c}">${c}</option>`).join("");
+}
+
+function selectCat(cat) {
+  selectedCat = cat;
+  renderCategories();
+  renderProducts();
+}
+
+function renderShops() {
+  document.getElementById("shopCount").textContent = `${state.shops.length}টি দোকান`;
+  document.getElementById("shopGrid").innerHTML = state.shops.map(s => `
+    <div class="shop-card">
+      <div class="shop-avatar">${s.icon}</div>
+      <div>
+        <div style="font-weight:700;">${s.name}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">${s.desc}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderProducts() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const list = state.products.filter(p => {
+    const matchCat = selectedCat === "সবগুলো" || p.cat === selectedCat;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.shop.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  document.getElementById("prodCount").textContent = `${list.length}টি পণ্য`;
+  document.getElementById("productGrid").innerHTML = list.length ? list.map(p => `
+    <div class="card">
+      <div class="card-img">${p.emoji || '📦'}</div>
+      <div class="card-body">
+        <div class="card-title">${p.name}</div>
+        <div class="card-meta">${p.cat} • ${p.shop}</div>
+        <div class="card-price">${p.price === 0 ? 'ফ্রি' : '৳' + p.price}</div>
+        <button class="btn-blue" onclick="addToCart(${p.id})">+ কার্টে যোগ করুন</button>
+      </div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);">কোনো পণ্য পাওয়া যায়নি।</p>`;
+}
+
+function updateHero() {
+  document.getElementById("heroTitle").textContent = state.heroTitle;
+  document.getElementById("heroSub").textContent = state.heroSub;
+}
+
+function updateBadges() {
+  document.getElementById("cartCount").textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+  const pend = state.proposals.filter(p => p.status === "pending").length;
+  document.getElementById("pendingCount").textContent = pend;
+  document.getElementById("aiDot").classList.toggle("hidden", pend === 0);
+}
+
+function resetView() {
+  selectedCat = "সবগুলো";
+  document.getElementById("searchInput").value = "";
+  renderCategories();
+  renderProducts();
+}
+
+/* Cart */
+function addToCart(id) {
+  const item = state.cart.find(c => c.id === id);
+  if (item) item.qty++;
+  else state.cart.push({ id, qty: 1 });
+  saveState();
+  toast("পণ্য কার্টে যোগ হয়েছে!");
+}
+
+function openCart() {
+  const box = document.getElementById("cartItems");
+  let total = 0;
+  if (!state.cart.length) {
+    box.innerHTML = `<p style="color:var(--muted);">আপনার কার্ট খালি।</p>`;
+  } else {
+    box.innerHTML = state.cart.map(c => {
+      const p = state.products.find(x => x.id === c.id);
+      if (!p) return "";
+      const sub = p.price * c.qty;
+      total += sub;
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div><strong>${p.emoji} ${p.name}</strong><div style="font-size:0.78rem;color:var(--muted);">৳${p.price} × ${c.qty}</div></div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span>৳${sub}</span>
+            <button onclick="removeCart(${p.id})" style="padding:2px 8px;">−</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+  document.getElementById("cartTotal").textContent = "৳" + total;
+  openModal("cartModal");
+}
+
+function removeCart(id) {
+  const idx = state.cart.findIndex(c => c.id === id);
+  if (idx > -1) {
+    if (state.cart[idx].qty > 1) state.cart[idx].qty--;
+    else state.cart.splice(idx, 1);
+  }
+  saveState();
+  openCart();
+}
+
+function checkout() {
+  if (!state.cart.length) return toast("কার্ট খালি!");
+  state.orders.push({ id: Date.now(), items: [...state.cart], date: new Date().toLocaleString() });
+  state.cart = [];
+  saveState();
+  closeModal("cartModal");
+  toast("অর্ডার সফলভাবে সেভ হয়েছে!");
+}
+
+/* Login & Admin */
+function openLogin() { openModal("loginModal"); }
+function doLogin() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  if (u === state.adminUser && p === state.adminPass) {
+    currentUser = { role: "admin", name: u };
+    document.getElementById("loginBtn").classList.add("hidden");
+    document.getElementById("adminBtn").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
+    closeModal("loginModal");
+    toast("Admin লগইন সফল!");
+    startAdminAIMeeting();
+  } else {
+    toast("ভুল ইউজারনেম বা পাসওয়ার্ড!");
+  }
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById("loginBtn").classList.remove("hidden");
+  document.getElementById("adminBtn").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  closeModal("adminModal");
+  toast("লগআউট হয়েছে।");
+}
+
+function openAdmin() {
+  if (!currentUser || currentUser.role !== "admin") return openLogin();
+  renderAdminAll();
+  openModal("adminModal");
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".admin-tab").forEach(t => t.classList.add("hidden"));
+  document.getElementById("tab-" + name).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function renderAdminAll() {
+  document.getElementById("stProds").textContent = state.products.length;
+  document.getElementById("stOrders").textContent = state.orders.length;
+  document.getElementById("stPending").textContent = state.proposals.filter(p => p.status === "pending").length;
+  document.getElementById("stHelpers").textContent = state.helpers.length;
+
+  // Proposals
+  const pList = document.getElementById("proposalList");
+  pList.innerHTML = state.proposals.slice().reverse().map(pr => `
+    <div class="prop-card ${pr.status}">
+      <div class="prop-head">
+        <span>${pr.title}</span>
+        <span class="tag">${pr.status.toUpperCase()}</span>
+      </div>
+      <div class="prop-desc">${pr.desc}</div>
+      ${pr.status === "pending" ? `
+        <div style="display:flex;gap:8px;">
+          <button class="btn-green" onclick="approveProposal(${pr.id})">✅ অনুমতি দিন (Approve)</button>
+          <button class="btn-red" onclick="rejectProposal(${pr.id})">❌ বাতিল (Reject)</button>
+        </div>` : `<div style="font-size:0.78rem;color:var(--muted);">সময়: ${pr.createdAt}</div>`}
+    </div>
+  `).join("") || `<p style="color:var(--muted);">কোনো প্রস্তাব নেই।</p>`;
+
+  // Products table
+  document.getElementById("adminProdTable").innerHTML = state.products.map(p => `
+    <tr>
+      <td>${p.emoji} ${p.name}</td>
+      <td>${p.cat}</td>
+      <td>৳${p.price}</td>
+      <td><button class="btn-red" style="padding:4px 8px;" onclick="deleteProduct(${p.id})">মুছুন</button></td>
+    </tr>
+  `).join("");
+
+  // Helpers
+  document.getElementById("helperList").innerHTML = state.helpers.map(h => `
+    <div class="prop-card approved">
+      <div class="prop-head"><span>🤖 ${h.name}</span><span class="tag">${h.active ? 'ACTIVE' : 'OFF'}</span></div>
+      <div class="prop-desc">${h.role}</div>
+    </div>
+  `).join("");
+}
+
+function addProduct() {
+  const name = document.getElementById("pName").value.trim();
+  const price = Number(document.getElementById("pPrice").value || 0);
+  const cat = document.getElementById("pCat").value || "গ্যাজেট";
+  const emoji = document.getElementById("pEmoji").value.trim() || "📦";
+  const shop = document.getElementById("pShop").value.trim() || "OMNIVERZA Official";
+  if (!name) return toast("পণ্যের নাম দিন!");
+  state.products.push({ id: Date.now(), name, price, cat, shop, emoji });
+  saveState();
+  renderProducts();
+  renderAdminAll();
+  document.getElementById("pName").value = "";
+  toast("নতুন পণ্য যোগ হয়েছে!");
+}
+
+function deleteProduct(id) {
+  state.products = state.products.filter(p => p.id !== id);
+  saveState();
+  renderProducts();
+  renderAdminAll();
+}
+
+function changeAdminPass() {
+  const np = document.getElementById("newAdminPass").value.trim();
+  if (np.length < 4) return toast("অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন!");
+  state.adminPass = np;
+  saveState();
+  document.getElementById("newAdminPass").value = "";
+  toast("Admin পাসওয়ার্ড আপডেট হয়েছে!");
+}
+
+/* AI Meeting & Permission System */
+function toggleAI(forceOpen) {
+  const panel = document.getElementById("aiPanel");
+  if (forceOpen === true) panel.classList.add("open");
+  else if (forceOpen === false) panel.classList.remove("open");
+  else panel.classList.toggle("open");
+  renderAIChat();
+}
+
+function renderAIChat() {
+  const box = document.getElementById("aiMsgs");
+  box.innerHTML = state.aiChat.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function pushAI(text) {
+  state.aiChat.push({ from: "ai", text });
+  saveState();
+  renderAIChat();
+}
+
+function startAdminAIMeeting() {
+  toggleAI(true);
+  const pend = state.proposals.filter(p => p.status === "pending").length;
+  const msg = `👋 স্বাগতম Admin! মিটিং শুরু করছি:\n\n` +
+    `📊 বর্তমান অবস্থা: ${state.products.length}টি পণ্য, ${state.orders.length}টি অর্ডার, ${pend}টি প্রস্তাব অনুমোদনের অপেক্ষায়।\n` +
+    `💡 পরামর্শ:\n` +
+    `১. 'AI টুলস' ক্যাটাগরি যোগ করলে ভিজিটর বাড়বে।\n` +
+    `২. SalesHelper-01 clone চালু করলে অর্ডার কনভার্সন বাড়বে।\n` +
+    `৩. নিয়মিত HD Backup ডাউনলোড করে রাখুন।\n\n` +
+    `⚠️ আপনার অনুমতি ছাড়া আমি কোনো পরিবর্তন করবো না। আমাকে অর্ডার দিন বা Admin Panel → AI প্রস্তাব ট্যাবে গিয়ে Approve করুন।`;
+  pushAI(msg);
+}
+
+function sendAIMessage() {
+  const inp = document.getElementById("aiInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+  state.aiChat.push({ from: "user", text: txt });
+  renderAIChat();
+
+  const isAdmin = currentUser && currentUser.role === "admin";
+  if (!isAdmin) {
+    pushAI("ধন্যবাদ! আপনি চাইলে পণ্য খুঁজে কার্টে যোগ করতে পারেন। সাইটের কোনো আপডেট বা কনফিগ পরিবর্তনের অধিকার শুধু Admin-এর।");
+    return;
+  }
+  handleAdminOrderText(txt);
+}
+
+function issueAdminOrder() {
+  const inp = document.getElementById("adminOrderInput");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+  handleAdminOrderText(txt);
+  switchTab("proposals", document.querySelectorAll(".tab-btn")[1]);
+}
+
+function handleAdminOrderText(txt) {
+  const lower = txt.toLowerCase();
+  let prop;
+  if (lower.includes("clone") || lower.includes("helper") || lower.includes("হেল্পার")) {
+    const n = "Helper-" + (state.helpers.length + 1);
+    prop = {
+      id: Date.now(),
+      title: `নতুন AI Clone তৈরি: ${n}`,
+      desc: `Admin-এর অর্ডার ("${txt}") অনুযায়ী সহায়ক clone তৈরির প্রস্তাব। অনুমতি দিলে সক্রিয় হবে।`,
+      type: "add_helper",
+      payload: { name: n, role: "অর্ডারকৃত স্পেশাল টাস্ক সহায়ক" },
+      status: "pending",
+      createdAt: new Date().toLocaleString()
+    };
+  } else if (lower.includes("ব্যানার") || lower.includes("banner") || lower.includes("সেল") || lower.includes("hero")) {
+    prop = {
+      id: Date.now(),
+      title: "হিরো ব্যানার আপডেট",
+      desc: `Admin-এর অর্ডার অনুযায়ী প্রধান শিরোনাম আপডেট করে "${txt}" করার প্রস্তাব।`,
+      type: "update_hero",
+      payload: { title: "🔥 বিশেষ আপডেট: " + txt, sub: "Admin-এর অনুমোদনে AI কর্তৃক আপডেটকৃত।" },
+      status: "pending",
+      createdAt: new Date().toLocaleString()
+    };
+  } else if (lower.includes("ক্যাটাগরি") || lower.includes("category")) {
+    const catName = txt.replace(/ক্যাটাগরি|category|নতুন|যোগ|করো|add/gi, "").trim() || "স্পেশাল";
+    prop = {
+      id: Date.now(),
+      title: `নতুন ক্যাটাগরি: ${catName}`,
+      desc: `Admin-এর অর্ডার অনুযায়ী '${catName}' ক্যাটাগরি যোগ করার প্রস্তাব।`,
+      type: "add_category",
+      payload: { name: catName },
+      status: "pending",
+      createdAt: new Date().toLocaleString()
+    };
+  } else {
+    prop = {
+      id: Date.now(),
+      title: "AI অটো-আপডেট প্রস্তাব",
+      desc: `Admin-এর নির্দেশ: "${txt}"। কার্যকর করার জন্য Admin-এর Approve প্রয়োজন।`,
+      type: "note",
+      payload: { note: txt },
+      status: "pending",
+      createdAt: new Date().toLocaleString()
+    };
+  }
+  state.proposals.push(prop);
+  saveState();
+  renderAdminAll();
+  pushAI(`✅ প্রস্তাব তৈরি হয়েছে: "${prop.title}"।\nঅনুমতি ছাড়া আমি এটি চালু করছি না। Admin Panel → AI প্রস্তাব ট্যাবে গিয়ে Approve করুন।`);
+  toast("AI প্রস্তাব তৈরি হয়েছে (অনুমতির অপেক্ষায়)");
+}
+
+function proposeNewHelper() {
+  handleAdminOrderText("নতুন clone helper তৈরি করো");
+  switchTab("proposals", document.querySelectorAll(".tab-btn")[1]);
+}
+
+function approveProposal(id) {
+  const pr = state.proposals.find(p => p.id === id);
+  if (!pr || pr.status !== "pending") return;
+  if (pr.type === "add_category" && pr.payload.name && !state.categories.includes(pr.payload.name)) {
+    state.categories.push(pr.payload.name);
+    renderCategories();
+  } else if (pr.type === "add_helper") {
+    state.helpers.push({ name: pr.payload.name, role: pr.payload.role, active: true });
+  } else if (pr.type === "update_hero") {
+    state.heroTitle = pr.payload.title;
+    state.heroSub = pr.payload.sub;
+    updateHero();
+  }
+  pr.status = "approved";
+  saveState();
+  renderAdminAll();
+  toast("অনুমোদিত! পরিবর্তন কার্যকর হয়েছে।");
+  pushAI(`🚀 Admin-এর অনুমতিতে "${pr.title}" সফলভাবে কার্যকর করা হয়েছে।`);
+}
+
+function rejectProposal(id) {
+  const pr = state.proposals.find(p => p.id === id);
+  if (!pr) return;
+  pr.status = "rejected";
+  saveState();
+  renderAdminAll();
+  toast("প্রস্তাব বাতিল করা হয়েছে।");
+}
+
+/* HD Card Backup, Restore & Local PC Server Files */
+function downloadFile(filename, content, type = "text/plain") {
+  const blob = new Blob([content], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadFullBackup() {
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadFile(`omniverza_backup_${dateStr}.json`, JSON.stringify(state, null, 2), "application/json");
+  toast("সম্পূর্ণ ডাটা ব্যাকআপ ডাউনলোড হয়েছে!");
+}
+
+function restoreBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      state = { ...DEFAULT_STATE, ...parsed };
+      saveState();
+      renderCategories();
+      renderShops();
+      renderProducts();
+      updateHero();
+      renderAdminAll();
+      toast("HD ব্যাকআপ থেকে সব ডাটা ফিরিয়ে আনা হয়েছে!");
+    } catch {
+      toast("ভুল ব্যাকআপ ফাইল!");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function downloadPCServerPy() {
+  const py = `import http.server\nimport socketserver\nimport os\n\nPORT = 8080\nos.chdir(os.path.dirname(os.path.abspath(__file__)))\nHandler = http.server.SimpleHTTPRequestHandler\nwith socketserver.TCPServer(("", PORT), Handler) as httpd:\n    print(f"OMNIVERZA Local Server running at http://localhost:{PORT}")\n    httpd.serve_forever()\n`;
+  downloadFile("server.py", py, "text/x-python");
+  toast("server.py ডাউনলোড হয়েছে!");
+}
+
+function downloadPCStartBat() {
+  const bat = `@echo off\ntitle OMNIVERZA Local PC Server\necho Starting OMNIVERZA on http://localhost:8080 ...\nstart http://localhost:8080\npython server.py\npause\n`;
+  downloadFile("start_server.bat", bat, "text/plain");
+  toast("start_server.bat ডাউনলোড হয়েছে!");
+}
+
+/* Modal helpers */
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+/* Boot */
+renderCategories();
+renderShops();
+renderProducts();
+updateHero();
+updateBadges();
+</script>
+</body>
+</html>
